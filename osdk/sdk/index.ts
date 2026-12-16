@@ -14,7 +14,9 @@ export {
   CaseLawRecord,
   CourtTier,
   GazettePublication,
+  RepositoryAnchor,
   HanreiSource,
+  SekaiShushuDomain,
   StatuteReference,
   VerificationRun,
 } from './ontology/objects.js';

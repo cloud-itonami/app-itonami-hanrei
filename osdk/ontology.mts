@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-hanrei under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objHanreiSource = defineObject({
-  apiName: "HanreiSource",
-  displayName: "判例ソース",
-  pluralDisplayName: "判例ソースs",
-  description: "A primary source feed for case law, gazette, or statute data, tracked in data/sources.json with observed HTTP status.",
-  primaryKeyPropertyApiName: "sourceId",
-  titlePropertyApiName: "sourceId",
+export const objCaseLawRecord = defineObject({
+  apiName: "CaseLawRecord",
+  displayName: "Case Law Record",
+  pluralDisplayName: "Case Law Records",
+  description: "A single judicial decision ingested from one of the six court collections on courts.go.jp.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    sourceId: str(),
+    entityId: str(),
+    courtCollection: str(),
+    caseNumber: str(),
+    judgmentDate: ts(),
+    ingestionTimestamp: ts(),
     sourceUrl: str(),
-    sourceCategory: str(),
-    observedStatus: int(),
-    lastVerifiedAt: ts(),
-    isActive: bool(),
-    runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,50 +154,25 @@ export const objHanreiSource = defineObject({
 
 export const objCourtTier = defineObject({
   apiName: "CourtTier",
-  displayName: "裁判所審級",
-  pluralDisplayName: "裁判所審級s",
-  description: "A judicial tier in the Japanese court system, from Supreme Court down to Summary Court, used to classify case law records.",
-  primaryKeyPropertyApiName: "tierId",
-  titlePropertyApiName: "tierId",
+  displayName: "Court Tier",
+  pluralDisplayName: "Court Tiers",
+  description: "A hierarchical court level within the Japanese judiciary, used to classify case law records.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    tierId: str(),
-    tierNameJa: str(),
-    tierNameRomaji: str(),
+    entityId: str(),
+    tierName: str(),
     tierRank: int(),
-    hasAppellateJurisdiction: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCaseLawRecord = defineObject({
-  apiName: "CaseLawRecord",
-  displayName: "判例記録",
-  pluralDisplayName: "判例記録s",
-  description: "An individual case law record extracted from a primary source, linked to a court tier and legal domain.",
-  primaryKeyPropertyApiName: "recordId",
-  titlePropertyApiName: "recordId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    recordId: str(),
-    caseNumber: str(),
-    courtTierId: str(),
-    legalDomain: str(),
-    decisionDate: ts(),
-    isPublished: bool(),
-    digestHash: str(),
-    sourceId: str(),
-    tierId: str(),
-    publicationId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    jurisdictionScope: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,22 +180,52 @@ export const objCaseLawRecord = defineObject({
 
 export const objGazettePublication = defineObject({
   apiName: "GazettePublication",
-  displayName: "官報発行",
-  pluralDisplayName: "官報発行s",
-  description: "A gazette publication event containing official notices, statutes, or regulatory announcements.",
-  primaryKeyPropertyApiName: "publicationId",
-  titlePropertyApiName: "publicationId",
+  displayName: "Gazette Publication",
+  pluralDisplayName: "Gazette Publications",
+  description: "A formal publication event in the kanpou (official gazette) or court gazette, promoting verified case law records.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    publicationId: str(),
+    entityId: str(),
     publicationDate: ts(),
     publicationNumber: str(),
-    contentCount: int(),
-    isOfficial: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPublished: bool(),
+    recordCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objHanreiSource = defineObject({
+  apiName: "HanreiSource",
+  displayName: "Hanrei Source",
+  pluralDisplayName: "Hanrei Sources",
+  description: "A primary source catalog entry tracking a URL on courts.go.jp with observed HTTP status and content digest.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    sourceUrl: str(),
+    observedStatus: int(),
+    contentDigest: str(),
+    lastVerifiedAt: ts(),
+    isReachable: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,23 +233,26 @@ export const objGazettePublication = defineObject({
 
 export const objStatuteReference = defineObject({
   apiName: "StatuteReference",
-  displayName: "法令参照",
-  pluralDisplayName: "法令参照s",
-  description: "A reference to a specific statute or legal provision cited within case law or gazette content.",
-  primaryKeyPropertyApiName: "referenceId",
-  titlePropertyApiName: "referenceId",
+  displayName: "Statute Reference",
+  pluralDisplayName: "Statute References",
+  description: "A reference to a Japanese statute or law cited within case law records, enabling cross-referencing between decisions and legislation.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    referenceId: str(),
-    statuteNameJa: str(),
+    entityId: str(),
+    statuteName: str(),
     articleNumber: str(),
     revisionDate: ts(),
-    isInForce: bool(),
-    recordId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isCurrentVersion: bool(),
+    citationCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,33 +260,36 @@ export const objStatuteReference = defineObject({
 
 export const objVerificationRun = defineObject({
   apiName: "VerificationRun",
-  displayName: "検証実行",
-  pluralDisplayName: "検証実行s",
-  description: "A single execution of the source verification pipeline (tools/verify_sources) against all registered sources.",
-  primaryKeyPropertyApiName: "runId",
-  titlePropertyApiName: "runId",
+  displayName: "Verification Run",
+  pluralDisplayName: "Verification Runs",
+  description: "A single execution of the source verification pipeline, tracking outcomes across all registered hanrei sources.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    runId: str(),
+    entityId: str(),
     startedAt: ts(),
     completedAt: ts(),
     matchCount: int(),
-    driftCount: int(),
+    diffCount: int(),
     unconfirmedCount: int(),
     isPassing: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkSourceFeedsRecord = defineLink({
-  apiName: "sourceFeedsRecord",
+export const linkCaseLawBelongsToCourtTier = defineLink({
+  apiName: "caseLawBelongsToCourtTier",
   one: {
-    object: objHanreiSource,
+    object: objCaseLawRecord,
     metadata: {
       apiName: "caseLawRecords",
       displayName: "caseLawRecords",
@@ -240,88 +298,65 @@ export const linkSourceFeedsRecord = defineLink({
     },
   },
   toMany: {
-    object: objCaseLawRecord,
-    metadata: {
-      apiName: "sourceFeeds",
-      displayName: "sourceFeeds",
-      pluralDisplayName: "sourceFeeds",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "sourceId",
-});
-
-export const linkTierClassifiesRecord = defineLink({
-  apiName: "tierClassifiesRecord",
-  one: {
     object: objCourtTier,
     metadata: {
-      apiName: "caseLawRecords",
-      displayName: "caseLawRecords",
-      pluralDisplayName: "caseLawRecords",
+      apiName: "courtTier",
+      displayName: "courtTier",
+      pluralDisplayName: "courtTier",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGazetteIncludesCaseLaw = defineLink({
+  apiName: "gazetteIncludesCaseLaw",
+  one: {
+    object: objGazettePublication,
+    metadata: {
+      apiName: "includedRecords",
+      displayName: "includedRecords",
+      pluralDisplayName: "includedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objCaseLawRecord,
     metadata: {
-      apiName: "tierClassifies",
-      displayName: "tierClassifies",
-      pluralDisplayName: "tierClassifies",
+      apiName: "gazettePublication",
+      displayName: "gazettePublication",
+      pluralDisplayName: "gazettePublication",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "tierId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkRecordCitesStatute = defineLink({
-  apiName: "recordCitesStatute",
+export const linkCaseLawCitesStatute = defineLink({
+  apiName: "caseLawCitesStatute",
   one: {
     object: objCaseLawRecord,
     metadata: {
-      apiName: "statuteReferences",
-      displayName: "statuteReferences",
-      pluralDisplayName: "statuteReferences",
+      apiName: "citedStatutes",
+      displayName: "citedStatutes",
+      pluralDisplayName: "citedStatutes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objStatuteReference,
     metadata: {
-      apiName: "citingRecords",
-      displayName: "citingRecords",
-      pluralDisplayName: "citingRecords",
+      apiName: "citingCaseLaw",
+      displayName: "citingCaseLaw",
+      pluralDisplayName: "citingCaseLaw",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "recordId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkPublicationContainsRecord = defineLink({
-  apiName: "publicationContainsRecord",
-  one: {
-    object: objGazettePublication,
-    metadata: {
-      apiName: "caseLawRecords",
-      displayName: "caseLawRecords",
-      pluralDisplayName: "caseLawRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objCaseLawRecord,
-    metadata: {
-      apiName: "publicationContains",
-      displayName: "publicationContains",
-      pluralDisplayName: "publicationContains",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "publicationId",
-});
-
-export const linkRunVerifiesSource = defineLink({
-  apiName: "runVerifiesSource",
+export const linkVerificationRunCoversSource = defineLink({
+  apiName: "verificationRunCoversSource",
   one: {
     object: objVerificationRun,
     metadata: {
@@ -334,45 +369,95 @@ export const linkRunVerifiesSource = defineLink({
   toMany: {
     object: objHanreiSource,
     metadata: {
-      apiName: "runVerifies",
-      displayName: "runVerifies",
-      pluralDisplayName: "runVerifies",
+      apiName: "verificationRun",
+      displayName: "verificationRun",
+      pluralDisplayName: "verificationRun",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "runId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkHanreiSourceFeedsCaseLaw = defineLink({
+  apiName: "hanreiSourceFeedsCaseLaw",
+  one: {
+    object: objHanreiSource,
+    metadata: {
+      apiName: "ingestedRecords",
+      displayName: "ingestedRecords",
+      pluralDisplayName: "ingestedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCaseLawRecord,
+    metadata: {
+      apiName: "sourceEntry",
+      displayName: "sourceEntry",
+      pluralDisplayName: "sourceEntry",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "hanreiCaseLawIntelligenceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "hanreiCaseLawIntelligenceGovernedRecords",
+      displayName: "hanreiCaseLawIntelligenceGovernedRecords",
+      pluralDisplayName: "hanreiCaseLawIntelligenceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCaseLawRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "hanreiCaseLawIntelligenceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "hanreiCaseLawIntelligenceDomainItems",
+      displayName: "hanreiCaseLawIntelligenceDomainItems",
+      pluralDisplayName: "hanreiCaseLawIntelligenceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCaseLawRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterHanreiSource = defineCreateObjectAction({
   objectType: objHanreiSource,
   apiName: "register-hanrei-source",
-  displayName: "判例ソース登録",
-  description: "Register a new primary source feed into the hanrei source catalog with initial verification status.",
+  displayName: "Register Hanrei Source",
+  description: "Register a new primary source URL from courts.go.jp into the source catalog with initial reachability check.",
   status: "active",
   parameterConfiguration: {
-    sourceId: reqStr(),
+    entityId: reqStr(),
     sourceUrl: reqStr(),
-    sourceCategory: reqStr(),
     observedStatus: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunSourceVerification = defineCreateObjectAction({
-  objectType: objVerificationRun,
-  apiName: "run-source-verification",
-  displayName: "ソース検証実行",
-  description: "Trigger a full re-verification of all registered sources against their observed URLs, producing a new VerificationRun.",
-  status: "active",
-  parameterConfiguration: {
-    runId: reqStr(),
-    startedAt: reqTs(),
-    completedAt: reqTs(),
-    matchCount: reqInt(),
+    contentDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -384,14 +469,33 @@ export const actionRunSourceVerification = defineCreateObjectAction({
 export const actionIngestCaseLawRecord = defineCreateObjectAction({
   objectType: objCaseLawRecord,
   apiName: "ingest-case-law-record",
-  displayName: "判例記録取込",
-  description: "Ingest a new case law record from a verified source, computing the digest hash and linking to the issuing court tier.",
+  displayName: "Ingest Case Law Record",
+  description: "Ingest a new judicial decision from a verified hanrei source, linking it to the appropriate court tier.",
   status: "active",
   parameterConfiguration: {
-    recordId: reqStr(),
+    entityId: reqStr(),
+    courtCollection: reqStr(),
     caseNumber: reqStr(),
-    courtTierId: reqStr(),
-    legalDomain: reqStr(),
+    judgmentDate: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunSourceVerification = defineCreateObjectAction({
+  objectType: objVerificationRun,
+  apiName: "run-source-verification",
+  displayName: "Run Source Verification",
+  description: "Execute a full verification pass across all registered hanrei sources, re-fetching each URL and comparing digests.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    startedAt: reqTs(),
+    completedAt: reqTs(),
+    matchCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -403,14 +507,14 @@ export const actionIngestCaseLawRecord = defineCreateObjectAction({
 export const actionPromoteToGazette = defineCreateObjectAction({
   objectType: objGazettePublication,
   apiName: "promote-to-gazette",
-  displayName: "官報発行昇格",
-  description: "Create a new gazette publication event and associate eligible case law records with it.",
+  displayName: "Promote to Gazette",
+  description: "Create a new gazette publication bundling verified case law records for formal release.",
   status: "active",
   parameterConfiguration: {
-    publicationId: reqStr(),
+    entityId: reqStr(),
     publicationDate: reqTs(),
     publicationNumber: reqStr(),
-    contentCount: reqInt(),
+    isPublished: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -422,12 +526,12 @@ export const actionPromoteToGazette = defineCreateObjectAction({
 export const actionFlagStatuteRevision = defineCreateObjectAction({
   objectType: objStatuteReference,
   apiName: "flag-statute-revision",
-  displayName: "法令改正登録",
-  description: "Record a new revision date for a statute reference and update its in-force status.",
+  displayName: "Flag Statute Revision",
+  description: "Mark a statute reference as superseded by a newer revision, triggering re-verification of citing case law records.",
   status: "active",
   parameterConfiguration: {
-    referenceId: reqStr(),
-    statuteNameJa: reqStr(),
+    entityId: reqStr(),
+    statuteName: reqStr(),
     articleNumber: reqStr(),
     revisionDate: reqTs(),
     egressPermitted: reqBool(),

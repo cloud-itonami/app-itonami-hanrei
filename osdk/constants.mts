@@ -2,9 +2,31 @@ export const REPO_FULL_NAME = "cloud-itonami/app-itonami-hanrei" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-hanrei-v1" as const;
 export const ONTOLOGY_NAMESPACE = "cloud.itonami.hanreicaselawintelligence" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiHanrei" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Hanrei Case Law Intelligence Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for tracking Japanese case law, gazette publications, and statute intelligence sources across court tiers, legal domains, and verification pipelines." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Hanrei Case Law Intelligence" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for ingesting, verifying, and publishing Japanese case law records, gazette publications, and statute references from primary court sources." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "hanreiCaseLawIntelligenceToRepositoryAnchor",
+    "fromObject": "CaseLawRecord",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "hanreiCaseLawIntelligenceToCanonicalParent",
+    "fromObject": "CaseLawRecord",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 5 as const;
 export const SDK_PACKAGE_NAME = "@itonami/hanrei-case-law-intelligence-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
@@ -17,33 +39,33 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "HanreiSource": "sourceId",
-  "CourtTier": "tierId",
-  "CaseLawRecord": "recordId",
-  "GazettePublication": "publicationId",
-  "StatuteReference": "referenceId",
-  "VerificationRun": "runId"
+  "CaseLawRecord": "entityId",
+  "CourtTier": "entityId",
+  "GazettePublication": "entityId",
+  "HanreiSource": "entityId",
+  "StatuteReference": "entityId",
+  "VerificationRun": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "register-hanrei-source": {
     "objectType": "HanreiSource",
-    "primaryKey": "sourceId"
-  },
-  "run-source-verification": {
-    "objectType": "VerificationRun",
-    "primaryKey": "runId"
+    "primaryKey": "entityId"
   },
   "ingest-case-law-record": {
     "objectType": "CaseLawRecord",
-    "primaryKey": "recordId"
+    "primaryKey": "entityId"
+  },
+  "run-source-verification": {
+    "objectType": "VerificationRun",
+    "primaryKey": "entityId"
   },
   "promote-to-gazette": {
     "objectType": "GazettePublication",
-    "primaryKey": "publicationId"
+    "primaryKey": "entityId"
   },
   "flag-statute-revision": {
     "objectType": "StatuteReference",
-    "primaryKey": "referenceId"
+    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

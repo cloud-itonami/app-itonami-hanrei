@@ -17,6 +17,18 @@ export namespace flagStatuteRevision {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    citationCount: {
+      displayName: 'CitationCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -28,6 +40,12 @@ export namespace flagStatuteRevision {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -41,22 +59,22 @@ export namespace flagStatuteRevision {
       nullable: false;
       type: 'string';
     };
-    isInForce: {
-      displayName: 'IsInForce';
+    isCurrentVersion: {
+      displayName: 'IsCurrentVersion';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    recordId: {
-      displayName: 'RecordId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    referenceId: {
-      displayName: 'ReferenceId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     revisionDate: {
@@ -65,8 +83,8 @@ export namespace flagStatuteRevision {
       nullable: false;
       type: 'timestamp';
     };
-    statuteNameJa: {
-      displayName: 'StatuteNameJa';
+    statuteName: {
+      displayName: 'StatuteName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,28 +104,34 @@ export namespace flagStatuteRevision {
   };
 
   /**
-   * Record a new revision date for a statute reference and update its in-force status.
+   * Mark a statute reference as superseded by a newer revision, triggering re-verification of citing case law records.
    */
   export interface Params {
     readonly articleNumber: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly citationCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isInForce?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCurrentVersion?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly recordId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly referenceId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly revisionDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly statuteNameJa: ActionParam.PrimitiveType<'string'>;
+    readonly statuteName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace flagStatuteRevision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new revision date for a statute reference and update its in-force status.
+     * Mark a statute reference as superseded by a newer revision, triggering re-verification of citing case law records.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: flagStatuteRevision.Params,
@@ -132,30 +156,33 @@ export namespace flagStatuteRevision {
 }
 
 /**
- * Record a new revision date for a statute reference and update its in-force status.
+ * Mark a statute reference as superseded by a newer revision, triggering re-verification of citing case law records.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} articleNumber
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [citationCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isInForce]
- * @param {ActionParam.PrimitiveType<"string">} [recordId]
- * @param {ActionParam.PrimitiveType<"string">} referenceId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCurrentVersion]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} revisionDate
- * @param {ActionParam.PrimitiveType<"string">} statuteNameJa
+ * @param {ActionParam.PrimitiveType<"string">} statuteName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface flagStatuteRevision extends ActionDefinition<flagStatuteRevision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'flagStatuteRevision';
-    description: 'Record a new revision date for a statute reference and update its in-force status.';
-    displayName: '法令改正登録';
+    description: 'Mark a statute reference as superseded by a newer revision, triggering re-verification of citing case law records.';
+    displayName: 'Flag Statute Revision';
     modifiedEntities: {
       StatuteReference: {
         created: true;

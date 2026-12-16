@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-hanrei")
   (:iri-base "https://itonami.cloud/ns/hanrei-case-law-intelligence#")
-
-  (class :hanrei-case-law-intelligence/HanreiSource
-    (:extends [:kotoba/Resource])
-    (:implements [:hanrei-case-law-intelligence/DomainGovernedArtifact])
-    (:primary-key :hanrei-case-law-intelligence/sourceId)
-    (:required [:hanrei-case-law-intelligence/sourceId :hanrei-case-law-intelligence/sourceUrl :hanrei-case-law-intelligence/sourceCategory :hanrei-case-law-intelligence/observedStatus :hanrei-case-law-intelligence/lastVerifiedAt :hanrei-case-law-intelligence/isActive :hanrei-case-law-intelligence/runId])
-    (:invariant "A HanreiSource must have observedStatus in {0, 1, 2} and isActive must be true before any CaseLawRecord can be ingested from it.")
-    (:meaning "Invariant enforcer for source integrity"))
-
-  (class :hanrei-case-law-intelligence/CourtTier
-    (:extends [:kotoba/Resource])
-    (:implements [:hanrei-case-law-intelligence/DomainGovernedArtifact])
-    (:primary-key :hanrei-case-law-intelligence/tierId)
-    (:required [:hanrei-case-law-intelligence/tierId :hanrei-case-law-intelligence/tierNameJa :hanrei-case-law-intelligence/tierNameRomaji :hanrei-case-law-intelligence/tierRank :hanrei-case-law-intelligence/hasAppellateJurisdiction])
-    (:invariant "tierRank values must form a contiguous sequence from 1 to 6 with no gaps, and hasAppellateJurisdiction must be true only for tiers with rank")
-    (:meaning "Structural constraint on judicial classification"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :hanrei-case-law-intelligence/CaseLawRecord
     (:extends [:kotoba/Resource])
-    (:implements [:hanrei-case-law-intelligence/DomainGovernedArtifact])
-    (:primary-key :hanrei-case-law-intelligence/recordId)
-    (:required [:hanrei-case-law-intelligence/recordId :hanrei-case-law-intelligence/caseNumber :hanrei-case-law-intelligence/courtTierId :hanrei-case-law-intelligence/legalDomain :hanrei-case-law-intelligence/decisionDate :hanrei-case-law-intelligence/isPublished :hanrei-case-law-intelligence/digestHash :hanrei-case-law-intelligence/sourceId :hanrei-case-law-intelligence/tierId :hanrei-case-law-intelligence/publicationId])
-    (:invariant "No two CaseLawRecord instances may share the same digestHash value; ingestion must reject duplicates.")
-    (:meaning "Uniqueness constraint on case law records"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hanrei-case-law-intelligence/entityId)
+    (:required [:hanrei-case-law-intelligence/entityId :hanrei-case-law-intelligence/courtCollection :hanrei-case-law-intelligence/caseNumber :hanrei-case-law-intelligence/judgmentDate :hanrei-case-law-intelligence/ingestionTimestamp :hanrei-case-law-intelligence/sourceUrl :hanrei-case-law-intelligence/isVerified])
+    (:invariant "A HanreiSource must have observedStatus in {0, 1, 2} and contentDigest matching the SHA-256 pattern before admission to the case law pipelin")
+    (:meaning "governance"))
+
+  (class :hanrei-case-law-intelligence/CourtTier
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hanrei-case-law-intelligence/entityId)
+    (:required [:hanrei-case-law-intelligence/entityId :hanrei-case-law-intelligence/tierName :hanrei-case-law-intelligence/tierRank :hanrei-case-law-intelligence/isActive :hanrei-case-law-intelligence/jurisdictionScope])
+    (:invariant "A CaseLawRecord cannot be linked to a GazettePublication unless isVerified is true and confidenceScore >= 0.95.")
+    (:meaning "validation"))
 
   (class :hanrei-case-law-intelligence/GazettePublication
     (:extends [:kotoba/Resource])
-    (:implements [:hanrei-case-law-intelligence/DomainGovernedArtifact])
-    (:primary-key :hanrei-case-law-intelligence/publicationId)
-    (:required [:hanrei-case-law-intelligence/publicationId :hanrei-case-law-intelligence/publicationDate :hanrei-case-law-intelligence/publicationNumber :hanrei-case-law-intelligence/contentCount :hanrei-case-law-intelligence/isOfficial])
-    (:invariant "publicationNumber must be strictly increasing within each calendar year, and publicationDate must not be in the future.")
-    (:meaning "Temporal ordering constraint on gazette events"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hanrei-case-law-intelligence/entityId)
+    (:required [:hanrei-case-law-intelligence/entityId :hanrei-case-law-intelligence/publicationDate :hanrei-case-law-intelligence/publicationNumber :hanrei-case-law-intelligence/isPublished :hanrei-case-law-intelligence/recordCount])
+    (:invariant "A GazettePublication must include at least 10 verified CaseLawRecords across at least 2 distinct CourtTiers before isPublished can be set to")
+    (:meaning "publication"))
+
+  (class :hanrei-case-law-intelligence/HanreiSource
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hanrei-case-law-intelligence/entityId)
+    (:required [:hanrei-case-law-intelligence/entityId :hanrei-case-law-intelligence/sourceUrl :hanrei-case-law-intelligence/observedStatus :hanrei-case-law-intelligence/contentDigest :hanrei-case-law-intelligence/lastVerifiedAt :hanrei-case-law-intelligence/isReachable])
+    (:invariant "When a StatuteReference is flagged as non-current, all CaseLawRecords citing it must be re-verified within 30 days or their isVerified flag")
+    (:meaning "integrity"))
 
   (class :hanrei-case-law-intelligence/StatuteReference
     (:extends [:kotoba/Resource])
-    (:implements [:hanrei-case-law-intelligence/DomainGovernedArtifact])
-    (:primary-key :hanrei-case-law-intelligence/referenceId)
-    (:required [:hanrei-case-law-intelligence/referenceId :hanrei-case-law-intelligence/statuteNameJa :hanrei-case-law-intelligence/articleNumber :hanrei-case-law-intelligence/revisionDate :hanrei-case-law-intelligence/isInForce :hanrei-case-law-intelligence/recordId])
-    (:invariant "A VerificationRun is isPassing if and only if driftCount equals 0 and unconfirmedCount equals 0; a non-passing run must not be used to promo")
-    (:meaning "Quality gate for source verification"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hanrei-case-law-intelligence/entityId)
+    (:required [:hanrei-case-law-intelligence/entityId :hanrei-case-law-intelligence/statuteName :hanrei-case-law-intelligence/articleNumber :hanrei-case-law-intelligence/revisionDate :hanrei-case-law-intelligence/isCurrentVersion :hanrei-case-law-intelligence/citationCount])
+    (:invariant "A VerificationRun is isPassing if and only if diffCount equals 0 and unconfirmedCount equals 0; a run with zero matchCount is never passing.")
+    (:meaning "quality"))
 
   (class :hanrei-case-law-intelligence/VerificationRun
     (:extends [:kotoba/Resource])
-    (:implements [:hanrei-case-law-intelligence/DomainGovernedArtifact])
-    (:primary-key :hanrei-case-law-intelligence/runId)
-    (:required [:hanrei-case-law-intelligence/runId :hanrei-case-law-intelligence/startedAt :hanrei-case-law-intelligence/completedAt :hanrei-case-law-intelligence/matchCount :hanrei-case-law-intelligence/driftCount :hanrei-case-law-intelligence/unconfirmedCount :hanrei-case-law-intelligence/isPassing])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :hanrei-case-law-intelligence/entityId)
+    (:required [:hanrei-case-law-intelligence/entityId :hanrei-case-law-intelligence/startedAt :hanrei-case-law-intelligence/completedAt :hanrei-case-law-intelligence/matchCount :hanrei-case-law-intelligence/diffCount :hanrei-case-law-intelligence/unconfirmedCount :hanrei-case-law-intelligence/isPassing])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A single execution of the source verification pipeline (tools/verify_sources) against all registered sources."))
+    (:meaning "A single execution of the source verification pipeline, tracking outcomes across all registered hanrei sources."))
 
-  (relation :hanrei-case-law-intelligence/sourceFeedsRecord
-    (:from :hanrei-case-law-intelligence/HanreiSource)
-    (:to :hanrei-case-law-intelligence/CaseLawRecord)
-    (:foreign-key :hanrei-case-law-intelligence/sourceId))
-
-  (relation :hanrei-case-law-intelligence/tierClassifiesRecord
-    (:from :hanrei-case-law-intelligence/CourtTier)
-    (:to :hanrei-case-law-intelligence/CaseLawRecord)
-    (:foreign-key :hanrei-case-law-intelligence/tierId))
-
-  (relation :hanrei-case-law-intelligence/recordCitesStatute
+  (relation :hanrei-case-law-intelligence/caseLawBelongsToCourtTier
     (:from :hanrei-case-law-intelligence/CaseLawRecord)
-    (:to :hanrei-case-law-intelligence/StatuteReference)
-    (:foreign-key :hanrei-case-law-intelligence/recordId))
+    (:to :hanrei-case-law-intelligence/CourtTier)
+    (:foreign-key :hanrei-case-law-intelligence/entityId))
 
-  (relation :hanrei-case-law-intelligence/publicationContainsRecord
+  (relation :hanrei-case-law-intelligence/gazetteIncludesCaseLaw
     (:from :hanrei-case-law-intelligence/GazettePublication)
     (:to :hanrei-case-law-intelligence/CaseLawRecord)
-    (:foreign-key :hanrei-case-law-intelligence/publicationId))
+    (:foreign-key :hanrei-case-law-intelligence/entityId))
 
-  (relation :hanrei-case-law-intelligence/runVerifiesSource
+  (relation :hanrei-case-law-intelligence/caseLawCitesStatute
+    (:from :hanrei-case-law-intelligence/CaseLawRecord)
+    (:to :hanrei-case-law-intelligence/StatuteReference)
+    (:foreign-key :hanrei-case-law-intelligence/entityId))
+
+  (relation :hanrei-case-law-intelligence/verificationRunCoversSource
     (:from :hanrei-case-law-intelligence/VerificationRun)
     (:to :hanrei-case-law-intelligence/HanreiSource)
-    (:foreign-key :hanrei-case-law-intelligence/runId))
+    (:foreign-key :hanrei-case-law-intelligence/entityId))
+
+  (relation :hanrei-case-law-intelligence/hanreiSourceFeedsCaseLaw
+    (:from :hanrei-case-law-intelligence/HanreiSource)
+    (:to :hanrei-case-law-intelligence/CaseLawRecord)
+    (:foreign-key :hanrei-case-law-intelligence/entityId))
+
+  (cross-relation :hanrei-case-law-intelligence/hanreiCaseLawIntelligenceToRepositoryAnchor
+    (:from :hanrei-case-law-intelligence/CaseLawRecord)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :hanrei-case-law-intelligence/repositoryAnchorId))
+
+  (cross-relation :hanrei-case-law-intelligence/hanreiCaseLawIntelligenceToCanonicalParent
+    (:from :hanrei-case-law-intelligence/CaseLawRecord)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :hanrei-case-law-intelligence/canonicalTargetId))
 
   (action :hanrei-case-law-intelligence/register-hanrei-source
     (:target :hanrei-case-law-intelligence/HanreiSource)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new primary source feed into the hanrei source catalog with initial verification status."))
-
-  (action :hanrei-case-law-intelligence/run-source-verification
-    (:target :hanrei-case-law-intelligence/VerificationRun)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Trigger a full re-verification of all registered sources against their observed URLs, producing a new VerificationRun."))
+    (:meaning "Register a new primary source URL from courts.go.jp into the source catalog with initial reachability check."))
 
   (action :hanrei-case-law-intelligence/ingest-case-law-record
     (:target :hanrei-case-law-intelligence/CaseLawRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Ingest a new case law record from a verified source, computing the digest hash and linking to the issuing court tier."))
+    (:meaning "Ingest a new judicial decision from a verified hanrei source, linking it to the appropriate court tier."))
+
+  (action :hanrei-case-law-intelligence/run-source-verification
+    (:target :hanrei-case-law-intelligence/VerificationRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a full verification pass across all registered hanrei sources, re-fetching each URL and comparing digests."))
 
   (action :hanrei-case-law-intelligence/promote-to-gazette
     (:target :hanrei-case-law-intelligence/GazettePublication)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Create a new gazette publication event and associate eligible case law records with it."))
+    (:meaning "Create a new gazette publication bundling verified case law records for formal release."))
 
   (action :hanrei-case-law-intelligence/flag-statute-revision
     (:target :hanrei-case-law-intelligence/StatuteReference)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record a new revision date for a statute reference and update its in-force status."))
+    (:meaning "Mark a statute reference as superseded by a newer revision, triggering re-verification of citing case law records."))
 
 )

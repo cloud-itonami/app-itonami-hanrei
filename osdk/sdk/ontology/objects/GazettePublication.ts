@@ -17,29 +17,32 @@ import type {
 
 export namespace GazettePublication {
   export type PropertyKeys =
-    | 'contentCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isOfficial'
+    | 'isPublished'
+    | 'ontologyVerificationState'
     | 'publicationDate'
-    | 'publicationId'
     | 'publicationNumber'
+    | 'recordCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly caseLawRecords: CaseLawRecord.ObjectSet;
+    readonly includedRecords: CaseLawRecord.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContentCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contentCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -55,6 +58,12 @@ export namespace GazettePublication {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -67,9 +76,15 @@ export namespace GazettePublication {
     /**
      *   property status: active
      *
-     *   display name: 'IsOfficial'
+     *   display name: 'IsPublished'
      */
-    readonly isOfficial: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +94,21 @@ export namespace GazettePublication {
     /**
      *   property status: active
      *
-     *   display name: 'PublicationId'
-     */
-    readonly publicationId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'PublicationNumber'
      */
     readonly publicationNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordCount'
+     */
+    readonly recordCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,17 +142,17 @@ export interface GazettePublication extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'GazettePublication';
-  primaryKeyApiName: 'publicationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: GazettePublication.ObjectSet;
     props: GazettePublication.Props;
     linksType: GazettePublication.Links;
     strictProps: GazettePublication.StrictProps;
-    requiredProps: 'publicationId';
+    requiredProps: 'entityId';
     apiName: 'GazettePublication';
-    description: 'A gazette publication event containing official notices, statutes, or regulatory announcements.';
-    displayName: '官報発行';
+    description: 'A formal publication event in the kanpou (official gazette) or court gazette, promoting verified case law records.';
+    displayName: 'Gazette Publication';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,24 +160,24 @@ export interface GazettePublication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      caseLawRecords: $ObjectMetadata.Link<CaseLawRecord, true>;
+      includedRecords: $ObjectMetadata.Link<CaseLawRecord, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'publicationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContentCount'
+       *   display name: 'CanonicalTargetId'
        */
-      contentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -172,6 +193,12 @@ export interface GazettePublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -184,9 +211,15 @@ export interface GazettePublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsOfficial'
+       *   display name: 'IsPublished'
        */
-      isOfficial: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +229,21 @@ export interface GazettePublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PublicationId'
-       */
-      publicationId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'PublicationNumber'
        */
       publicationNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordCount'
+       */
+      recordCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface GazettePublication extends $ObjectTypeDefinition {
     };
     rid: 'ri.GazettePublication';
     status: 'ACTIVE';
-    titleProperty: 'publicationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const GazettePublication = {
   type: 'object',
   apiName: 'GazettePublication',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'publicationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.GazettePublication',

@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerHanreiSource {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    contentDigest: {
+      displayName: 'ContentDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace registerHanreiSource {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -35,8 +53,8 @@ export namespace registerHanreiSource {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isReachable: {
+      displayName: 'IsReachable';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
@@ -53,22 +71,16 @@ export namespace registerHanreiSource {
       nullable: false;
       type: 'integer';
     };
-    runId: {
-      displayName: 'RunId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sourceCategory: {
-      displayName: 'SourceCategory';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sourceId: {
-      displayName: 'SourceId';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     sourceUrl: {
@@ -92,28 +104,32 @@ export namespace registerHanreiSource {
   };
 
   /**
-   * Register a new primary source feed into the hanrei source catalog with initial verification status.
+   * Register a new primary source URL from courts.go.jp into the source catalog with initial reachability check.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly contentDigest: ActionParam.PrimitiveType<'string'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isReachable?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly observedStatus: ActionParam.PrimitiveType<'integer'>;
 
-    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceCategory: ActionParam.PrimitiveType<'string'>;
-
-    readonly sourceId: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly sourceUrl: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +141,7 @@ export namespace registerHanreiSource {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new primary source feed into the hanrei source catalog with initial verification status.
+     * Register a new primary source URL from courts.go.jp into the source catalog with initial reachability check.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerHanreiSource.Params,
@@ -140,22 +156,24 @@ export namespace registerHanreiSource {
 }
 
 /**
- * Register a new primary source feed into the hanrei source catalog with initial verification status.
+ * Register a new primary source URL from courts.go.jp into the source catalog with initial reachability check.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} contentDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReachable]
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
  * @param {ActionParam.PrimitiveType<"integer">} observedStatus
- * @param {ActionParam.PrimitiveType<"string">} [runId]
- * @param {ActionParam.PrimitiveType<"string">} sourceCategory
- * @param {ActionParam.PrimitiveType<"string">} sourceId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} sourceUrl
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,8 +181,8 @@ export namespace registerHanreiSource {
 export interface registerHanreiSource extends ActionDefinition<registerHanreiSource.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerHanreiSource';
-    description: 'Register a new primary source feed into the hanrei source catalog with initial verification status.';
-    displayName: '判例ソース登録';
+    description: 'Register a new primary source URL from courts.go.jp into the source catalog with initial reachability check.';
+    displayName: 'Register Hanrei Source';
     modifiedEntities: {
       HanreiSource: {
         created: true;
