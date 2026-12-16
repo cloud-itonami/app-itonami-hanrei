@@ -18,20 +18,23 @@ import type {
 export namespace StatuteReference {
   export type PropertyKeys =
     | 'articleNumber'
+    | 'canonicalTargetId'
+    | 'citationCount'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isInForce'
-    | 'recordId'
-    | 'referenceId'
+    | 'isCurrentVersion'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'revisionDate'
-    | 'statuteNameJa'
+    | 'statuteName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly citingRecords: $SingleLinkAccessor<CaseLawRecord>;
+    readonly citingCaseLaw: $SingleLinkAccessor<CaseLawRecord>;
   }
 
   export interface Props {
@@ -41,6 +44,18 @@ export namespace StatuteReference {
      *   display name: 'ArticleNumber'
      */
     readonly articleNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CitationCount'
+     */
+    readonly citationCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -56,6 +71,12 @@ export namespace StatuteReference {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -68,21 +89,21 @@ export namespace StatuteReference {
     /**
      *   property status: active
      *
-     *   display name: 'IsInForce'
+     *   display name: 'IsCurrentVersion'
      */
-    readonly isInForce: $PropType['boolean'] | undefined;
+    readonly isCurrentVersion: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReferenceId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly referenceId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +113,9 @@ export namespace StatuteReference {
     /**
      *   property status: active
      *
-     *   display name: 'StatuteNameJa'
+     *   display name: 'StatuteName'
      */
-    readonly statuteNameJa: $PropType['string'] | undefined;
+    readonly statuteName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +149,17 @@ export interface StatuteReference extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'StatuteReference';
-  primaryKeyApiName: 'referenceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: StatuteReference.ObjectSet;
     props: StatuteReference.Props;
     linksType: StatuteReference.Links;
     strictProps: StatuteReference.StrictProps;
-    requiredProps: 'referenceId';
+    requiredProps: 'entityId';
     apiName: 'StatuteReference';
-    description: 'A reference to a specific statute or legal provision cited within case law or gazette content.';
-    displayName: '法令参照';
+    description: 'A reference to a Japanese statute or law cited within case law records, enabling cross-referencing between decisions and legislation.';
+    displayName: 'Statute Reference';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,16 +167,16 @@ export interface StatuteReference extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      citingRecords: $ObjectMetadata.Link<CaseLawRecord, false>;
+      citingCaseLaw: $ObjectMetadata.Link<CaseLawRecord, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'referenceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -164,6 +185,18 @@ export interface StatuteReference extends $ObjectTypeDefinition {
        *   display name: 'ArticleNumber'
        */
       articleNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CitationCount'
+       */
+      citationCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,6 +212,12 @@ export interface StatuteReference extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -191,21 +230,21 @@ export interface StatuteReference extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsInForce'
+       *   display name: 'IsCurrentVersion'
        */
-      isInForce: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isCurrentVersion: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordId'
+       *   display name: 'OntologyVerificationState'
        */
-      recordId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReferenceId'
+       *   display name: 'RepositoryAnchorId'
        */
-      referenceId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +254,9 @@ export interface StatuteReference extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'StatuteNameJa'
+       *   display name: 'StatuteName'
        */
-      statuteNameJa: $PropertyDef<'string', 'nullable', 'single'>;
+      statuteName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +272,7 @@ export interface StatuteReference extends $ObjectTypeDefinition {
     };
     rid: 'ri.StatuteReference';
     status: 'ACTIVE';
-    titleProperty: 'referenceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +282,7 @@ export const StatuteReference = {
   type: 'object',
   apiName: 'StatuteReference',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'referenceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.StatuteReference',

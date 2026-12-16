@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CaseLawRecord } from './CaseLawRecord.js';
 import type { VerificationRun } from './VerificationRun.js';
+import type { CaseLawRecord } from './CaseLawRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +18,40 @@ import type {
 
 export namespace HanreiSource {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'contentDigest'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'isReachable'
     | 'lastVerifiedAt'
     | 'observedStatus'
-    | 'runId'
-    | 'sourceCategory'
-    | 'sourceId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly caseLawRecords: CaseLawRecord.ObjectSet;
-    readonly runVerifies: $SingleLinkAccessor<VerificationRun>;
+    readonly ingestedRecords: CaseLawRecord.ObjectSet;
+    readonly verificationRun: $SingleLinkAccessor<VerificationRun>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ContentDigest'
+     */
+    readonly contentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,6 +67,12 @@ export namespace HanreiSource {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -65,9 +85,9 @@ export namespace HanreiSource {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsReachable'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isReachable: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -83,21 +103,15 @@ export namespace HanreiSource {
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceCategory'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceCategory: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SourceId'
-     */
-    readonly sourceId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,17 +151,17 @@ export interface HanreiSource extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'HanreiSource';
-  primaryKeyApiName: 'sourceId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: HanreiSource.ObjectSet;
     props: HanreiSource.Props;
     linksType: HanreiSource.Links;
     strictProps: HanreiSource.StrictProps;
-    requiredProps: 'sourceId';
+    requiredProps: 'entityId';
     apiName: 'HanreiSource';
-    description: 'A primary source feed for case law, gazette, or statute data, tracked in data/sources.json with observed HTTP status.';
-    displayName: '判例ソース';
+    description: 'A primary source catalog entry tracking a URL on courts.go.jp with observed HTTP status and content digest.';
+    displayName: 'Hanrei Source';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,19 +169,31 @@ export interface HanreiSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      caseLawRecords: $ObjectMetadata.Link<CaseLawRecord, true>;
-      runVerifies: $ObjectMetadata.Link<VerificationRun, false>;
+      ingestedRecords: $ObjectMetadata.Link<CaseLawRecord, true>;
+      verificationRun: $ObjectMetadata.Link<VerificationRun, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'sourceId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ContentDigest'
+       */
+      contentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,6 +209,12 @@ export interface HanreiSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -195,9 +227,9 @@ export interface HanreiSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsReachable'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReachable: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,21 +245,15 @@ export interface HanreiSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'OntologyVerificationState'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceCategory'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceCategory: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SourceId'
-       */
-      sourceId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +275,7 @@ export interface HanreiSource extends $ObjectTypeDefinition {
     };
     rid: 'ri.HanreiSource';
     status: 'ACTIVE';
-    titleProperty: 'sourceId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +285,7 @@ export const HanreiSource = {
   type: 'object',
   apiName: 'HanreiSource',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'sourceId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.HanreiSource',

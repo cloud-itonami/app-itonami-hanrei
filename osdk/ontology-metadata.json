@@ -2,8 +2,8 @@
   "actionTypes": {
     "flag-statute-revision": {
       "apiName": "flag-statute-revision",
-      "description": "Record a new revision date for a statute reference and update its in-force status.",
-      "displayName": "法令改正登録",
+      "description": "Mark a statute reference as superseded by a newer revision, triggering re-verification of citing case law records.",
+      "displayName": "Flag Statute Revision",
       "operations": [
         {
           "objectTypeApiName": "StatuteReference",
@@ -18,6 +18,24 @@
           "description": "",
           "displayName": "ArticleNumber",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "citationCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CitationCount",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -35,6 +53,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -100,31 +127,31 @@
             }
           }
         },
-        "isInForce": {
+        "isCurrentVersion": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsInForce",
+          "displayName": "IsCurrentVersion",
           "required": false,
           "typeClasses": []
         },
-        "recordId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RecordId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "referenceId": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReferenceId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "revisionDate": {
@@ -136,12 +163,12 @@
           "required": true,
           "typeClasses": []
         },
-        "statuteNameJa": {
+        "statuteName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "StatuteNameJa",
+          "displayName": "StatuteName",
           "required": true,
           "typeClasses": []
         },
@@ -169,8 +196,8 @@
     },
     "ingest-case-law-record": {
       "apiName": "ingest-case-law-record",
-      "description": "Ingest a new case law record from a verified source, computing the digest hash and linking to the issuing court tier.",
-      "displayName": "判例記録取込",
+      "description": "Ingest a new judicial decision from a verified hanrei source, linking it to the appropriate court tier.",
+      "displayName": "Ingest Case Law Record",
       "operations": [
         {
           "objectTypeApiName": "CaseLawRecord",
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "caseNumber": {
           "dataType": {
             "type": "string"
@@ -187,12 +223,12 @@
           "required": true,
           "typeClasses": []
         },
-        "courtTierId": {
+        "courtCollection": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CourtTierId",
+          "displayName": "CourtCollection",
           "required": true,
           "typeClasses": []
         },
@@ -205,22 +241,189 @@
           "required": true,
           "typeClasses": []
         },
-        "decisionDate": {
+        "egressPermitted": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "DecisionDate",
-          "required": false,
+          "displayName": "EgressPermitted",
+          "required": true,
           "typeClasses": []
         },
-        "digestHash": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DigestHash",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ingestionTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "IngestionTimestamp",
           "required": false,
+          "typeClasses": []
+        },
+        "isVerified": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsVerified",
+          "required": false,
+          "typeClasses": []
+        },
+        "judgmentDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "JudgmentDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sourceUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceUrl",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.ingest-case-law-record",
+      "status": "ACTIVE"
+    },
+    "promote-to-gazette": {
+      "apiName": "promote-to-gazette",
+      "description": "Create a new gazette publication bundling verified case law records for formal release.",
+      "displayName": "Promote to Gazette",
+      "operations": [
+        {
+          "objectTypeApiName": "GazettePublication",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -229,6 +432,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -300,182 +512,15 @@
           },
           "description": "",
           "displayName": "IsPublished",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "legalDomain": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "LegalDomain",
-          "required": true,
-          "typeClasses": []
-        },
-        "publicationId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationId",
-          "required": false,
-          "typeClasses": []
-        },
-        "recordId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RecordId",
-          "required": true,
-          "typeClasses": []
-        },
-        "sourceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceId",
-          "required": false,
-          "typeClasses": []
-        },
-        "tierId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TierId",
-          "required": false,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.ingest-case-law-record",
-      "status": "ACTIVE"
-    },
-    "promote-to-gazette": {
-      "apiName": "promote-to-gazette",
-      "description": "Create a new gazette publication event and associate eligible case law records with it.",
-      "displayName": "官報発行昇格",
-      "operations": [
-        {
-          "objectTypeApiName": "GazettePublication",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "contentCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ContentCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isOfficial": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsOfficial",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -488,15 +533,6 @@
           "required": true,
           "typeClasses": []
         },
-        "publicationId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationId",
-          "required": true,
-          "typeClasses": []
-        },
         "publicationNumber": {
           "dataType": {
             "type": "string"
@@ -504,6 +540,24 @@
           "description": "",
           "displayName": "PublicationNumber",
           "required": true,
+          "typeClasses": []
+        },
+        "recordCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RecordCount",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -530,8 +584,8 @@
     },
     "register-hanrei-source": {
       "apiName": "register-hanrei-source",
-      "description": "Register a new primary source feed into the hanrei source catalog with initial verification status.",
-      "displayName": "判例ソース登録",
+      "description": "Register a new primary source URL from courts.go.jp into the source catalog with initial reachability check.",
+      "displayName": "Register Hanrei Source",
       "operations": [
         {
           "objectTypeApiName": "HanreiSource",
@@ -539,6 +593,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "contentDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ContentDigest",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -554,6 +626,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -619,12 +700,12 @@
             }
           }
         },
-        "isActive": {
+        "isReachable": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsReachable",
           "required": false,
           "typeClasses": []
         },
@@ -646,31 +727,22 @@
           "required": true,
           "typeClasses": []
         },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "sourceCategory": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceCategory",
-          "required": true,
-          "typeClasses": []
-        },
-        "sourceId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SourceId",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "sourceUrl": {
@@ -706,8 +778,8 @@
     },
     "run-source-verification": {
       "apiName": "run-source-verification",
-      "description": "Trigger a full re-verification of all registered sources against their observed URLs, producing a new VerificationRun.",
-      "displayName": "ソース検証実行",
+      "description": "Execute a full verification pass across all registered hanrei sources, re-fetching each URL and comparing digests.",
+      "displayName": "Run Source Verification",
       "operations": [
         {
           "objectTypeApiName": "VerificationRun",
@@ -715,6 +787,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "completedAt": {
           "dataType": {
             "type": "timestamp"
@@ -733,12 +814,12 @@
           "required": true,
           "typeClasses": []
         },
-        "driftCount": {
+        "diffCount": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "DriftCount",
+          "displayName": "DiffCount",
           "required": false,
           "typeClasses": []
         },
@@ -748,6 +829,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -831,13 +921,22 @@
           "required": true,
           "typeClasses": []
         },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "startedAt": {
@@ -883,117 +982,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-hanrei under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CaseLawRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1002,38 +1093,55 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceFeeds",
-          "cardinality": "ONE",
-          "displayName": "sourceFeeds",
-          "foreignKeyPropertyApiName": "sourceId",
-          "linkTypeRid": "ri.HanreiSource.source-feeds-record.CaseLawRecord",
-          "objectTypeApiName": "HanreiSource",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "tierClassifies",
-          "cardinality": "ONE",
-          "displayName": "tierClassifies",
-          "foreignKeyPropertyApiName": "tierId",
-          "linkTypeRid": "ri.CourtTier.tier-classifies-record.CaseLawRecord",
+          "apiName": "caseLawRecords",
+          "cardinality": "MANY",
+          "displayName": "caseLawRecords",
+          "linkTypeRid": "ri.CaseLawRecord.case-law-belongs-to-court-tier.CourtTier",
           "objectTypeApiName": "CourtTier",
           "status": "ACTIVE"
         },
         {
-          "apiName": "statuteReferences",
+          "apiName": "gazettePublication",
+          "cardinality": "ONE",
+          "displayName": "gazettePublication",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.GazettePublication.gazette-includes-case-law.CaseLawRecord",
+          "objectTypeApiName": "GazettePublication",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "citedStatutes",
           "cardinality": "MANY",
-          "displayName": "statuteReferences",
-          "linkTypeRid": "ri.CaseLawRecord.record-cites-statute.StatuteReference",
+          "displayName": "citedStatutes",
+          "linkTypeRid": "ri.CaseLawRecord.case-law-cites-statute.StatuteReference",
           "objectTypeApiName": "StatuteReference",
           "status": "ACTIVE"
         },
         {
-          "apiName": "publicationContains",
+          "apiName": "sourceEntry",
           "cardinality": "ONE",
-          "displayName": "publicationContains",
-          "foreignKeyPropertyApiName": "publicationId",
-          "linkTypeRid": "ri.GazettePublication.publication-contains-record.CaseLawRecord",
-          "objectTypeApiName": "GazettePublication",
+          "displayName": "sourceEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.HanreiSource.hanrei-source-feeds-case-law.CaseLawRecord",
+          "objectTypeApiName": "HanreiSource",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.hanrei-case-law-intelligence-to-repository-anchor.CaseLawRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.hanrei-case-law-intelligence-to-canonical-parent.CaseLawRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1041,16 +1149,28 @@
         "aliases": [],
         "apiName": "CaseLawRecord",
         "datasources": [],
-        "description": "An individual case law record extracted from a primary source, linked to a court tier and legal domain.",
-        "displayName": "判例記録",
+        "description": "A single judicial decision ingested from one of the six court collections on courts.go.jp.",
+        "displayName": "Case Law Record",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "recordId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CaseLawRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "caseNumber": {
             "dataType": {
               "type": "string"
@@ -1063,12 +1183,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "courtTierId": {
+          "courtCollection": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CourtTierId",
-            "rid": "ri.CaseLawRecord.courtTierId",
+            "displayName": "CourtCollection",
+            "rid": "ri.CaseLawRecord.courtCollection",
             "status": {
               "type": "active"
             },
@@ -1087,36 +1207,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "decisionDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DecisionDate",
-            "rid": "ri.CaseLawRecord.decisionDate",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "digestHash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DigestHash",
-            "rid": "ri.CaseLawRecord.digestHash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "egressPermitted": {
             "dataType": {
               "type": "boolean"
             },
             "displayName": "EgressPermitted",
             "rid": "ri.CaseLawRecord.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.CaseLawRecord.entityId",
             "status": {
               "type": "active"
             },
@@ -1147,72 +1255,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
+          "ingestionTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "IngestionTimestamp",
+            "rid": "ri.CaseLawRecord.ingestionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isVerified": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPublished",
-            "rid": "ri.CaseLawRecord.isPublished",
+            "displayName": "IsVerified",
+            "rid": "ri.CaseLawRecord.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "legalDomain": {
+          "judgmentDate": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "LegalDomain",
-            "rid": "ri.CaseLawRecord.legalDomain",
+            "displayName": "JudgmentDate",
+            "rid": "ri.CaseLawRecord.judgmentDate",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicationId",
-            "rid": "ri.CaseLawRecord.publicationId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CaseLawRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RecordId",
-            "rid": "ri.CaseLawRecord.recordId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CaseLawRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceId": {
+          "sourceUrl": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceId",
-            "rid": "ri.CaseLawRecord.sourceId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "tierId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TierId",
-            "rid": "ri.CaseLawRecord.tierId",
+            "displayName": "SourceUrl",
+            "rid": "ri.CaseLawRecord.sourceUrl",
             "status": {
               "type": "active"
             },
@@ -1246,14 +1354,14 @@
         },
         "rid": "ri.CaseLawRecord",
         "status": "ACTIVE",
-        "titleProperty": "recordId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "CourtTier": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1262,10 +1370,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "caseLawRecords",
-          "cardinality": "MANY",
-          "displayName": "caseLawRecords",
-          "linkTypeRid": "ri.CourtTier.tier-classifies-record.CaseLawRecord",
+          "apiName": "courtTier",
+          "cardinality": "ONE",
+          "displayName": "courtTier",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CaseLawRecord.case-law-belongs-to-court-tier.CourtTier",
           "objectTypeApiName": "CaseLawRecord",
           "status": "ACTIVE"
         }
@@ -1274,16 +1383,28 @@
         "aliases": [],
         "apiName": "CourtTier",
         "datasources": [],
-        "description": "A judicial tier in the Japanese court system, from Supreme Court down to Summary Court, used to classify case law records.",
-        "displayName": "裁判所審級",
+        "description": "A hierarchical court level within the Japanese judiciary, used to classify case law records.",
+        "displayName": "Court Tier",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "tierId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CourtTier.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1302,6 +1423,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.CourtTier.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.CourtTier.entityId",
             "status": {
               "type": "active"
             },
@@ -1332,48 +1465,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "hasAppellateJurisdiction": {
+          "isActive": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "HasAppellateJurisdiction",
-            "rid": "ri.CourtTier.hasAppellateJurisdiction",
+            "displayName": "IsActive",
+            "rid": "ri.CourtTier.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tierId": {
+          "jurisdictionScope": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TierId",
-            "rid": "ri.CourtTier.tierId",
+            "displayName": "JurisdictionScope",
+            "rid": "ri.CourtTier.jurisdictionScope",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tierNameJa": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TierNameJa",
-            "rid": "ri.CourtTier.tierNameJa",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CourtTier.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "tierNameRomaji": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TierNameRomaji",
-            "rid": "ri.CourtTier.tierNameRomaji",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CourtTier.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tierName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TierName",
+            "rid": "ri.CourtTier.tierName",
             "status": {
               "type": "active"
             },
@@ -1419,14 +1564,14 @@
         },
         "rid": "ri.CourtTier",
         "status": "ACTIVE",
-        "titleProperty": "tierId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "GazettePublication": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1435,10 +1580,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "caseLawRecords",
+          "apiName": "includedRecords",
           "cardinality": "MANY",
-          "displayName": "caseLawRecords",
-          "linkTypeRid": "ri.GazettePublication.publication-contains-record.CaseLawRecord",
+          "displayName": "includedRecords",
+          "linkTypeRid": "ri.GazettePublication.gazette-includes-case-law.CaseLawRecord",
           "objectTypeApiName": "CaseLawRecord",
           "status": "ACTIVE"
         }
@@ -1447,22 +1592,22 @@
         "aliases": [],
         "apiName": "GazettePublication",
         "datasources": [],
-        "description": "A gazette publication event containing official notices, statutes, or regulatory announcements.",
-        "displayName": "官報発行",
+        "description": "A formal publication event in the kanpou (official gazette) or court gazette, promoting verified case law records.",
+        "displayName": "Gazette Publication",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "publicationId",
+        "primaryKey": "entityId",
         "properties": {
-          "contentCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ContentCount",
-            "rid": "ri.GazettePublication.contentCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.GazettePublication.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1493,6 +1638,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.GazettePublication.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1517,12 +1674,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isOfficial": {
+          "isPublished": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsOfficial",
-            "rid": "ri.GazettePublication.isOfficial",
+            "displayName": "IsPublished",
+            "rid": "ri.GazettePublication.isPublished",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.GazettePublication.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1541,24 +1710,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "PublicationId",
-            "rid": "ri.GazettePublication.publicationId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "publicationNumber": {
             "dataType": {
               "type": "string"
             },
             "displayName": "PublicationNumber",
             "rid": "ri.GazettePublication.publicationNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RecordCount",
+            "rid": "ri.GazettePublication.recordCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.GazettePublication.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1592,14 +1773,14 @@
         },
         "rid": "ri.GazettePublication",
         "status": "ACTIVE",
-        "titleProperty": "publicationId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "HanreiSource": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1608,20 +1789,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "caseLawRecords",
-          "cardinality": "MANY",
-          "displayName": "caseLawRecords",
-          "linkTypeRid": "ri.HanreiSource.source-feeds-record.CaseLawRecord",
-          "objectTypeApiName": "CaseLawRecord",
+          "apiName": "verificationRun",
+          "cardinality": "ONE",
+          "displayName": "verificationRun",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.VerificationRun.verification-run-covers-source.HanreiSource",
+          "objectTypeApiName": "VerificationRun",
           "status": "ACTIVE"
         },
         {
-          "apiName": "runVerifies",
-          "cardinality": "ONE",
-          "displayName": "runVerifies",
-          "foreignKeyPropertyApiName": "runId",
-          "linkTypeRid": "ri.VerificationRun.run-verifies-source.HanreiSource",
-          "objectTypeApiName": "VerificationRun",
+          "apiName": "ingestedRecords",
+          "cardinality": "MANY",
+          "displayName": "ingestedRecords",
+          "linkTypeRid": "ri.HanreiSource.hanrei-source-feeds-case-law.CaseLawRecord",
+          "objectTypeApiName": "CaseLawRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1629,16 +1810,40 @@
         "aliases": [],
         "apiName": "HanreiSource",
         "datasources": [],
-        "description": "A primary source feed for case law, gazette, or statute data, tracked in data/sources.json with observed HTTP status.",
-        "displayName": "判例ソース",
+        "description": "A primary source catalog entry tracking a URL on courts.go.jp with observed HTTP status and content digest.",
+        "displayName": "Hanrei Source",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "sourceId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HanreiSource.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "contentDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ContentDigest",
+            "rid": "ri.HanreiSource.contentDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1657,6 +1862,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.HanreiSource.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.HanreiSource.entityId",
             "status": {
               "type": "active"
             },
@@ -1687,12 +1904,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isReachable": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.HanreiSource.isActive",
+            "displayName": "IsReachable",
+            "rid": "ri.HanreiSource.isReachable",
             "status": {
               "type": "active"
             },
@@ -1723,36 +1940,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.HanreiSource.runId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HanreiSource.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceCategory": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceCategory",
-            "rid": "ri.HanreiSource.sourceCategory",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sourceId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SourceId",
-            "rid": "ri.HanreiSource.sourceId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HanreiSource.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1798,14 +2003,14 @@
         },
         "rid": "ri.HanreiSource",
         "status": "ACTIVE",
-        "titleProperty": "sourceId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "StatuteReference": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1814,11 +2019,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "citingRecords",
+          "apiName": "citingCaseLaw",
           "cardinality": "ONE",
-          "displayName": "citingRecords",
-          "foreignKeyPropertyApiName": "recordId",
-          "linkTypeRid": "ri.CaseLawRecord.record-cites-statute.StatuteReference",
+          "displayName": "citingCaseLaw",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.CaseLawRecord.case-law-cites-statute.StatuteReference",
           "objectTypeApiName": "CaseLawRecord",
           "status": "ACTIVE"
         }
@@ -1827,15 +2032,15 @@
         "aliases": [],
         "apiName": "StatuteReference",
         "datasources": [],
-        "description": "A reference to a specific statute or legal provision cited within case law or gazette content.",
-        "displayName": "法令参照",
+        "description": "A reference to a Japanese statute or law cited within case law records, enabling cross-referencing between decisions and legislation.",
+        "displayName": "Statute Reference",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "referenceId",
+        "primaryKey": "entityId",
         "properties": {
           "articleNumber": {
             "dataType": {
@@ -1843,6 +2048,30 @@
             },
             "displayName": "ArticleNumber",
             "rid": "ri.StatuteReference.articleNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.StatuteReference.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "citationCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CitationCount",
+            "rid": "ri.StatuteReference.citationCount",
             "status": {
               "type": "active"
             },
@@ -1873,6 +2102,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.StatuteReference.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1897,36 +2138,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isInForce": {
+          "isCurrentVersion": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsInForce",
-            "rid": "ri.StatuteReference.isInForce",
+            "displayName": "IsCurrentVersion",
+            "rid": "ri.StatuteReference.isCurrentVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RecordId",
-            "rid": "ri.StatuteReference.recordId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.StatuteReference.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "referenceId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReferenceId",
-            "rid": "ri.StatuteReference.referenceId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.StatuteReference.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1945,12 +2186,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "statuteNameJa": {
+          "statuteName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "StatuteNameJa",
-            "rid": "ri.StatuteReference.statuteNameJa",
+            "displayName": "StatuteName",
+            "rid": "ri.StatuteReference.statuteName",
             "status": {
               "type": "active"
             },
@@ -1984,14 +2225,14 @@
         },
         "rid": "ri.StatuteReference",
         "status": "ACTIVE",
-        "titleProperty": "referenceId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "VerificationRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2003,7 +2244,7 @@
           "apiName": "verifiedSources",
           "cardinality": "MANY",
           "displayName": "verifiedSources",
-          "linkTypeRid": "ri.VerificationRun.run-verifies-source.HanreiSource",
+          "linkTypeRid": "ri.VerificationRun.verification-run-covers-source.HanreiSource",
           "objectTypeApiName": "HanreiSource",
           "status": "ACTIVE"
         }
@@ -2012,16 +2253,28 @@
         "aliases": [],
         "apiName": "VerificationRun",
         "datasources": [],
-        "description": "A single execution of the source verification pipeline (tools/verify_sources) against all registered sources.",
-        "displayName": "検証実行",
+        "description": "A single execution of the source verification pipeline, tracking outcomes across all registered hanrei sources.",
+        "displayName": "Verification Run",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "runId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VerificationRun.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "completedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2046,12 +2299,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "driftCount": {
+          "diffCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "DriftCount",
-            "rid": "ri.VerificationRun.driftCount",
+            "displayName": "DiffCount",
+            "rid": "ri.VerificationRun.diffCount",
             "status": {
               "type": "active"
             },
@@ -2064,6 +2317,18 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.VerificationRun.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.VerificationRun.entityId",
             "status": {
               "type": "active"
             },
@@ -2118,12 +2383,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.VerificationRun.runId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VerificationRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VerificationRun.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2181,57 +2458,179 @@
         },
         "rid": "ri.VerificationRun",
         "status": "ACTIVE",
-        "titleProperty": "runId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "hanreiCaseLawIntelligenceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "hanreiCaseLawIntelligenceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.hanrei-case-law-intelligence-to-repository-anchor.CaseLawRecord",
+          "objectTypeApiName": "CaseLawRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "hanreiCaseLawIntelligenceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "hanreiCaseLawIntelligenceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.hanrei-case-law-intelligence-to-canonical-parent.CaseLawRecord",
+          "objectTypeApiName": "CaseLawRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiHanrei",
-    "description": "Ontology for tracking Japanese case law, gazette publications, and statute intelligence sources across court tiers, legal domains, and verification pipelines.",
-    "displayName": "Hanrei Case Law Intelligence Ontology",
+    "description": "Ontology for ingesting, verifying, and publishing Japanese case law records, gazette publications, and statute references from primary court sources.",
+    "displayName": "Hanrei Case Law Intelligence",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-hanrei-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

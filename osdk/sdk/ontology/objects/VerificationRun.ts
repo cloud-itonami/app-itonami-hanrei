@@ -17,15 +17,18 @@ import type {
 
 export namespace VerificationRun {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'completedAt'
     | 'createdAt'
-    | 'driftCount'
+    | 'diffCount'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPassing'
     | 'matchCount'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'unconfirmedCount'
     | 'updatedAt'
@@ -36,6 +39,12 @@ export namespace VerificationRun {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -51,15 +60,21 @@ export namespace VerificationRun {
     /**
      *   property status: active
      *
-     *   display name: 'DriftCount'
+     *   display name: 'DiffCount'
      */
-    readonly driftCount: $PropType['integer'] | undefined;
+    readonly diffCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -87,9 +102,15 @@ export namespace VerificationRun {
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -135,17 +156,17 @@ export interface VerificationRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'VerificationRun';
-  primaryKeyApiName: 'runId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: VerificationRun.ObjectSet;
     props: VerificationRun.Props;
     linksType: VerificationRun.Links;
     strictProps: VerificationRun.StrictProps;
-    requiredProps: 'runId';
+    requiredProps: 'entityId';
     apiName: 'VerificationRun';
-    description: 'A single execution of the source verification pipeline (tools/verify_sources) against all registered sources.';
-    displayName: '検証実行';
+    description: 'A single execution of the source verification pipeline, tracking outcomes across all registered hanrei sources.';
+    displayName: 'Verification Run';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,18 +174,24 @@ export interface VerificationRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       verifiedSources: $ObjectMetadata.Link<HanreiSource, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'runId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +207,21 @@ export interface VerificationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DriftCount'
+       *   display name: 'DiffCount'
        */
-      driftCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      diffCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,9 +249,15 @@ export interface VerificationRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'OntologyVerificationState'
        */
-      runId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,7 +285,7 @@ export interface VerificationRun extends $ObjectTypeDefinition {
     };
     rid: 'ri.VerificationRun';
     status: 'ACTIVE';
-    titleProperty: 'runId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -256,7 +295,7 @@ export const VerificationRun = {
   type: 'object',
   apiName: 'VerificationRun',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'runId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.VerificationRun',

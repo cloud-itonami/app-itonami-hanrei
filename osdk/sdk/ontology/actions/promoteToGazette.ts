@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteToGazette {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    contentCount: {
-      displayName: 'ContentCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -29,6 +29,12 @@ export namespace promoteToGazette {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,11 +47,17 @@ export namespace promoteToGazette {
       nullable: false;
       type: 'string';
     };
-    isOfficial: {
-      displayName: 'IsOfficial';
+    isPublished: {
+      displayName: 'IsPublished';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     publicationDate: {
       displayName: 'PublicationDate';
@@ -53,16 +65,22 @@ export namespace promoteToGazette {
       nullable: false;
       type: 'timestamp';
     };
-    publicationId: {
-      displayName: 'PublicationId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     publicationNumber: {
       displayName: 'PublicationNumber';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    recordCount: {
+      displayName: 'RecordCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,26 +98,32 @@ export namespace promoteToGazette {
   };
 
   /**
-   * Create a new gazette publication event and associate eligible case law records with it.
+   * Create a new gazette publication bundling verified case law records for formal release.
    */
   export interface Params {
-    readonly contentCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isOfficial?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPublished: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly publicationDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly publicationId: ActionParam.PrimitiveType<'string'>;
-
     readonly publicationNumber: ActionParam.PrimitiveType<'string'>;
+
+    readonly recordCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace promoteToGazette {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Create a new gazette publication event and associate eligible case law records with it.
+     * Create a new gazette publication bundling verified case law records for formal release.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteToGazette.Params,
@@ -124,29 +148,32 @@ export namespace promoteToGazette {
 }
 
 /**
- * Create a new gazette publication event and associate eligible case law records with it.
+ * Create a new gazette publication bundling verified case law records for formal release.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} contentCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isOfficial]
+ * @param {ActionParam.PrimitiveType<"boolean">} isPublished
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} publicationDate
- * @param {ActionParam.PrimitiveType<"string">} publicationId
  * @param {ActionParam.PrimitiveType<"string">} publicationNumber
+ * @param {ActionParam.PrimitiveType<"integer">} [recordCount]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteToGazette extends ActionDefinition<promoteToGazette.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteToGazette';
-    description: 'Create a new gazette publication event and associate eligible case law records with it.';
-    displayName: '官報発行昇格';
+    description: 'Create a new gazette publication bundling verified case law records for formal release.';
+    displayName: 'Promote to Gazette';
     modifiedEntities: {
       GazettePublication: {
         created: true;

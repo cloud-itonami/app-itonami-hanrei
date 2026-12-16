@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestCaseLawRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     caseNumber: {
       displayName: 'CaseNumber';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    courtTierId: {
-      displayName: 'CourtTierId';
+    courtCollection: {
+      displayName: 'CourtCollection';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -29,23 +35,17 @@ export namespace ingestCaseLawRecord {
       nullable: false;
       type: 'timestamp';
     };
-    decisionDate: {
-      displayName: 'DecisionDate';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    digestHash: {
-      displayName: 'DigestHash';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     egressPermitted: {
       displayName: 'EgressPermitted';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,38 +59,38 @@ export namespace ingestCaseLawRecord {
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ingestionTimestamp: {
+      displayName: 'IngestionTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    isVerified: {
+      displayName: 'IsVerified';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    legalDomain: {
-      displayName: 'LegalDomain';
+    judgmentDate: {
+      displayName: 'JudgmentDate';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
-    publicationId: {
-      displayName: 'PublicationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    recordId: {
-      displayName: 'RecordId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sourceId: {
-      displayName: 'SourceId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    tierId: {
-      displayName: 'TierId';
+    sourceUrl: {
+      displayName: 'SourceUrl';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -110,36 +110,36 @@ export namespace ingestCaseLawRecord {
   };
 
   /**
-   * Ingest a new case law record from a verified source, computing the digest hash and linking to the issuing court tier.
+   * Ingest a new judicial decision from a verified hanrei source, linking it to the appropriate court tier.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly caseNumber: ActionParam.PrimitiveType<'string'>;
 
-    readonly courtTierId: ActionParam.PrimitiveType<'string'>;
+    readonly courtCollection: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionDate?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly digestHash?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ingestionTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly legalDomain: ActionParam.PrimitiveType<'string'>;
+    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly publicationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly judgmentDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly recordId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sourceId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly tierId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly sourceUrl?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -149,7 +149,7 @@ export namespace ingestCaseLawRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingest a new case law record from a verified source, computing the digest hash and linking to the issuing court tier.
+     * Ingest a new judicial decision from a verified hanrei source, linking it to the appropriate court tier.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestCaseLawRecord.Params,
@@ -164,34 +164,34 @@ export namespace ingestCaseLawRecord {
 }
 
 /**
- * Ingest a new case law record from a verified source, computing the digest hash and linking to the issuing court tier.
+ * Ingest a new judicial decision from a verified hanrei source, linking it to the appropriate court tier.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} caseNumber
- * @param {ActionParam.PrimitiveType<"string">} courtTierId
+ * @param {ActionParam.PrimitiveType<"string">} courtCollection
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [decisionDate]
- * @param {ActionParam.PrimitiveType<"string">} [digestHash]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"string">} legalDomain
- * @param {ActionParam.PrimitiveType<"string">} [publicationId]
- * @param {ActionParam.PrimitiveType<"string">} recordId
- * @param {ActionParam.PrimitiveType<"string">} [sourceId]
- * @param {ActionParam.PrimitiveType<"string">} [tierId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [ingestionTimestamp]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"timestamp">} judgmentDate
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [sourceUrl]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestCaseLawRecord extends ActionDefinition<ingestCaseLawRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestCaseLawRecord';
-    description: 'Ingest a new case law record from a verified source, computing the digest hash and linking to the issuing court tier.';
-    displayName: '判例記録取込';
+    description: 'Ingest a new judicial decision from a verified hanrei source, linking it to the appropriate court tier.';
+    displayName: 'Ingest Case Law Record';
     modifiedEntities: {
       CaseLawRecord: {
         created: true;

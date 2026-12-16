@@ -17,23 +17,32 @@ import type {
 
 export namespace CourtTier {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasAppellateJurisdiction'
-    | 'tierId'
-    | 'tierNameJa'
-    | 'tierNameRomaji'
+    | 'isActive'
+    | 'jurisdictionScope'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'tierName'
     | 'tierRank'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly caseLawRecords: CaseLawRecord.ObjectSet;
+    readonly courtTier: $SingleLinkAccessor<CaseLawRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -49,6 +58,12 @@ export namespace CourtTier {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -61,27 +76,33 @@ export namespace CourtTier {
     /**
      *   property status: active
      *
-     *   display name: 'HasAppellateJurisdiction'
+     *   display name: 'IsActive'
      */
-    readonly hasAppellateJurisdiction: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TierId'
+     *   display name: 'JurisdictionScope'
      */
-    readonly tierId: $PropType['string'];
+    readonly jurisdictionScope: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TierNameJa'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly tierNameJa: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TierNameRomaji'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly tierNameRomaji: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TierName'
+     */
+    readonly tierName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -121,17 +142,17 @@ export interface CourtTier extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CourtTier';
-  primaryKeyApiName: 'tierId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CourtTier.ObjectSet;
     props: CourtTier.Props;
     linksType: CourtTier.Links;
     strictProps: CourtTier.StrictProps;
-    requiredProps: 'tierId';
+    requiredProps: 'entityId';
     apiName: 'CourtTier';
-    description: 'A judicial tier in the Japanese court system, from Supreme Court down to Summary Court, used to classify case law records.';
-    displayName: '裁判所審級';
+    description: 'A hierarchical court level within the Japanese judiciary, used to classify case law records.';
+    displayName: 'Court Tier';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +160,24 @@ export interface CourtTier extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      caseLawRecords: $ObjectMetadata.Link<CaseLawRecord, true>;
+      courtTier: $ObjectMetadata.Link<CaseLawRecord, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'tierId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -166,6 +193,12 @@ export interface CourtTier extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -178,27 +211,33 @@ export interface CourtTier extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasAppellateJurisdiction'
+       *   display name: 'IsActive'
        */
-      hasAppellateJurisdiction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TierId'
+       *   display name: 'JurisdictionScope'
        */
-      tierId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      jurisdictionScope: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TierNameJa'
+       *   display name: 'OntologyVerificationState'
        */
-      tierNameJa: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TierNameRomaji'
+       *   display name: 'RepositoryAnchorId'
        */
-      tierNameRomaji: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TierName'
+       */
+      tierName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,7 +259,7 @@ export interface CourtTier extends $ObjectTypeDefinition {
     };
     rid: 'ri.CourtTier';
     status: 'ACTIVE';
-    titleProperty: 'tierId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -230,7 +269,7 @@ export const CourtTier = {
   type: 'object',
   apiName: 'CourtTier',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'tierId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CourtTier',

@@ -1,10 +1,12 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HanreiSource } from './HanreiSource.js';
 import type { CourtTier } from './CourtTier.js';
-import type { StatuteReference } from './StatuteReference.js';
 import type { GazettePublication } from './GazettePublication.js';
+import type { StatuteReference } from './StatuteReference.js';
+import type { HanreiSource } from './HanreiSource.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,31 +22,39 @@ import type {
 
 export namespace CaseLawRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'caseNumber'
-    | 'courtTierId'
+    | 'courtCollection'
     | 'createdAt'
-    | 'decisionDate'
-    | 'digestHash'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
-    | 'legalDomain'
-    | 'publicationId'
-    | 'recordId'
-    | 'sourceId'
-    | 'tierId'
+    | 'ingestionTimestamp'
+    | 'isVerified'
+    | 'judgmentDate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly publicationContains: $SingleLinkAccessor<GazettePublication>;
-    readonly sourceFeeds: $SingleLinkAccessor<HanreiSource>;
-    readonly statuteReferences: StatuteReference.ObjectSet;
-    readonly tierClassifies: $SingleLinkAccessor<CourtTier>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly caseLawRecords: CourtTier.ObjectSet;
+    readonly citedStatutes: StatuteReference.ObjectSet;
+    readonly gazettePublication: $SingleLinkAccessor<GazettePublication>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceEntry: $SingleLinkAccessor<HanreiSource>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,9 +64,9 @@ export namespace CaseLawRecord {
     /**
      *   property status: active
      *
-     *   display name: 'CourtTierId'
+     *   display name: 'CourtCollection'
      */
-    readonly courtTierId: $PropType['string'] | undefined;
+    readonly courtCollection: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -66,21 +76,15 @@ export namespace CaseLawRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionDate'
-     */
-    readonly decisionDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DigestHash'
-     */
-    readonly digestHash: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -96,39 +100,39 @@ export namespace CaseLawRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'IngestionTimestamp'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ingestionTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegalDomain'
+     *   display name: 'IsVerified'
      */
-    readonly legalDomain: $PropType['string'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationId'
+     *   display name: 'JudgmentDate'
      */
-    readonly publicationId: $PropType['string'] | undefined;
+    readonly judgmentDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly recordId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TierId'
+     *   display name: 'SourceUrl'
      */
-    readonly tierId: $PropType['string'] | undefined;
+    readonly sourceUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -162,17 +166,17 @@ export interface CaseLawRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CaseLawRecord';
-  primaryKeyApiName: 'recordId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CaseLawRecord.ObjectSet;
     props: CaseLawRecord.Props;
     linksType: CaseLawRecord.Links;
     strictProps: CaseLawRecord.StrictProps;
-    requiredProps: 'recordId';
+    requiredProps: 'entityId';
     apiName: 'CaseLawRecord';
-    description: 'An individual case law record extracted from a primary source, linked to a court tier and legal domain.';
-    displayName: '判例記録';
+    description: 'A single judicial decision ingested from one of the six court collections on courts.go.jp.';
+    displayName: 'Case Law Record';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -180,21 +184,29 @@ export interface CaseLawRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      publicationContains: $ObjectMetadata.Link<GazettePublication, false>;
-      sourceFeeds: $ObjectMetadata.Link<HanreiSource, false>;
-      statuteReferences: $ObjectMetadata.Link<StatuteReference, true>;
-      tierClassifies: $ObjectMetadata.Link<CourtTier, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      caseLawRecords: $ObjectMetadata.Link<CourtTier, true>;
+      citedStatutes: $ObjectMetadata.Link<StatuteReference, true>;
+      gazettePublication: $ObjectMetadata.Link<GazettePublication, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceEntry: $ObjectMetadata.Link<HanreiSource, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'recordId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,9 +216,9 @@ export interface CaseLawRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CourtTierId'
+       *   display name: 'CourtCollection'
        */
-      courtTierId: $PropertyDef<'string', 'nullable', 'single'>;
+      courtCollection: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,21 +228,15 @@ export interface CaseLawRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionDate'
-       */
-      decisionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DigestHash'
-       */
-      digestHash: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -246,39 +252,39 @@ export interface CaseLawRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'IngestionTimestamp'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ingestionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegalDomain'
+       *   display name: 'IsVerified'
        */
-      legalDomain: $PropertyDef<'string', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationId'
+       *   display name: 'JudgmentDate'
        */
-      publicationId: $PropertyDef<'string', 'nullable', 'single'>;
+      judgmentDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordId'
+       *   display name: 'OntologyVerificationState'
        */
-      recordId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceId'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TierId'
+       *   display name: 'SourceUrl'
        */
-      tierId: $PropertyDef<'string', 'nullable', 'single'>;
+      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -294,7 +300,7 @@ export interface CaseLawRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.CaseLawRecord';
     status: 'ACTIVE';
-    titleProperty: 'recordId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -304,7 +310,7 @@ export const CaseLawRecord = {
   type: 'object',
   apiName: 'CaseLawRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'recordId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CaseLawRecord',
